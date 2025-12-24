@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tausif Shaikh | Portfolio 4.0</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.28/build/spline-viewer.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --accent: #0ff; --bg: #000; }
+        
+        /* Global Reset */
+        body { 
+            background-color: var(--bg); 
+            color: white; 
+            font-family: 'Share Tech Mono', monospace; 
+            overflow-x: hidden; 
+        }
+
+        .text-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .loader-bar-container {
+            width: 200px; height: 2px; background: #333; margin-top: 20px;
+            position: relative; overflow: hidden;
+        }
+        .loader-bar {
+            height: 100%; background: var(--accent); width: 0%;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* --- CUSTOM CURSOR (Desktop Only) --- */
+        @media (pointer: fine) {
+            * { cursor: none !important; }
+            #cursor {
+                width: 24px; height: 24px; border: 2px solid var(--accent);
+                position: fixed; pointer-events: none; z-index: 9999;
+                transform: translate(-50%, -50%); opacity: 1;
+                transition: all 0.1s ease;
+                mix-blend-mode: difference;
+                display: block;
+            }
+            #cursor::before { content: ''; position: absolute; top: 50%; left: -12px; width: 48px; height: 2px; background: var(--accent); }
+            #cursor::after { content: ''; position: absolute; left: 50%; top: -12px; width: 2px; height: 48px; background: var(--accent); }
+            #cursor.active { transform: translate(-50%, -50%) scale(1.5) rotate(45deg); background: rgba(0, 255, 255, 0.1); }
+        }
+        /* Hide on Mobile */
+        @media (pointer: coarse) {
+            #cursor { display: none; }
+            * { cursor: auto !important; }
+        }
+
+        /* --- GLASSMORPHISM --- */
+        .glass { 
+            background: rgba(255, 255, 255, 0.02); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(0, 255, 255, 0.15); 
+        }
+
+        /* --- PROJECT CARDS (MOBILE OPTIMIZED) --- */
+        .project-card {
+            position: relative; overflow: hidden; border: 1px solid rgba(0,255,255,0.1);
+            background-size: cover; background-position: center;
+        }
+
+        /* DESKTOP STYLES (Hover Expand) */
+        @media (min-width: 768px) {
+            .project-card {
+                flex: 1; 
+                transition: all 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+                min-height: 400px;
+                border-right: 1px solid rgba(0,255,255,0.1);
+            }
+            .project-card:hover { flex: 4; filter: brightness(1.2); }
+            
+            .card-content { 
+                opacity: 0; transform: translateY(20px); 
+                transition: all 0.5s ease 0.1s; position: relative; z-index: 10;
+            }
+            .project-card:hover .card-content { opacity: 1; transform: translateY(0); }
+            
+            .vertical-text {
+                writing-mode: vertical-rl; text-orientation: mixed;
+                position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+                transition: opacity 0.3s; letter-spacing: 0.3rem; white-space: nowrap; z-index: 10;
+                display: block;
+            }
+            .project-card:hover .vertical-text { opacity: 0; }
+        }
+
+        /* MOBILE STYLES (Vertical Stack, Always Visible) */
+        @media (max-width: 767px) {
+            .project-card {
+                width: 100%;
+                height: 350px; /* Fixed height for mobile cards */
+                margin-bottom: 20px;
+                border-radius: 15px;
+            }
+            /* Hide vertical text on mobile */
+            .vertical-text { display: none; }
+            
+            /* Always show content on mobile */
+            .card-content {
+                opacity: 1; transform: translateY(0);
+                background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+                width: 100%; height: 100%;
+                display: flex; flex-direction: column; justify-content: flex-end;
+            }
+        }
+
+        /* --- GLITCH EFFECT --- */
+        .glitch-wrapper { position: relative; display: inline-block; }
+        .glitch-wrapper::before, .glitch-wrapper::after {
+            content: attr(data-value); position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.8; display: none;
+        }
+        .glitch-wrapper:hover::before, .glitch-wrapper:hover::after { display: block; }
+        .glitch-wrapper:hover::before {
+            color: #0ff; z-index: -1; transform: translate(-2px, 0);
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+            animation: glitch-1 0.4s infinite;
+        }
+        .glitch-wrapper:hover::after {
+            color: #f0f; z-index: -2; transform: translate(2px, 0);
+            clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+            animation: glitch-2 0.4s infinite;
+        }
+        @keyframes glitch-1 { 0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); } 100% { transform: translate(0); } }
+        @keyframes glitch-2 { 0% { transform: translate(0); } 20% { transform: translate(2px, -2px); } 100% { transform: translate(0); } }
+
+        /* --- TERMINAL (Mobile Adjustments) --- */
+        #terminal-toggle {
+            position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px;
+            background: black; border: 1px solid var(--accent); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5000;
+        }
+        #terminal-modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            width: 90%; max-width: 600px; height: 350px;
+            background: rgba(10, 10, 10, 0.95); border: 1px solid var(--accent);
+            border-radius: 10px; z-index: 5001; display: flex; flex-direction: column;
+            transition: transform 0.3s;
+        }
+        #terminal-modal.open { transform: translate(-50%, -50%) scale(1); }
+        .terminal-header { padding: 10px; border-bottom: 1px solid rgba(0,255,255,0.2); display: flex; justify-content: space-between; }
+        .terminal-body { padding: 15px; overflow-y: auto; flex: 1; color: #0f0; font-family: monospace; font-size: 14px; }
+        #terminal-input { background: transparent; border: none; color: white; outline: none; width: 100%; }
+        
+        /* Form Messages */
+        .form-message { display: none; margin-top: 1rem; text-align: center; padding: 0.5rem; }
+        .form-message.success { display: block; color: #0ff; border: 1px solid #0ff; background: rgba(0,255,255,0.1); }
+        .form-message.error { display: block; color: #ff4444; border: 1px solid #ff4444; background: rgba(255,68,68,0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="preloader">
+        <div class="text-orbitron text-4xl md:text-6xl font-black tracking-widest text-white animate-pulse text-center">
+            SYSTEM <span class="text-[#0ff]">INIT</span>
+        </div>
+        <div class="loader-bar-container">
+            <div id="loader-bar" class="loader-bar"></div>
+        </div>
+        <div class="font-mono text-[#0ff] mt-2 text-xs" id="loader-text">0%</div>
+    </div>
+
+    <div id="cursor"></div>
+
+    <button id="terminal-toggle" title="Open Terminal">
+        <span class="text-[#0ff] text-xl">>_</span>
+    </button>
+
+    <div id="terminal-modal">
+        <div class="terminal-header">
+            <span class="text-xs text-[#0ff]">guest@tausif-portfolio:~</span>
+            <button id="close-terminal" class="text-red-500 text-lg px-2">✕</button>
+        </div>
+        <div class="terminal-body" id="terminal-output">
+            <div class="mb-4 text-gray-400">
+                Welcome to Terminal v4.0.<br>Type <span class="text-white">'help'</span> for commands.
+            </div>
+            <div class="flex gap-2">
+                <span class="text-[#0ff]">$</span>
+                <input type="text" id="terminal-input" autocomplete="off">
+            </div>
+        </div>
+    </div>
+
+    <section class="relative h-screen flex items-center justify-center overflow-hidden border-b border-[#0ff]/20">
+        <div class="absolute inset-0 z-0 opacity-60 md:opacity-100">
+            <spline-viewer url="https://prod.spline.design/K6hpykoDByakuBvJ/scene.splinecode"></spline-viewer>
+        </div>
+        <div class="relative z-10 text-center px-4 w-full">
+            <h1 class="text-orbitron text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter text-white opacity-90 drop-shadow-[0_0_15px_rgba(0,255,255,0.5)]">
+                <span id="hero-fname" class="glitch-wrapper block md:inline" data-value="TAUSIF">TAUSIF</span> 
+                <span id="hero-lname" class="text-[#0ff] glitch-wrapper block md:inline" data-value="SHAIKH">SHAIKH</span>
+            </h1>
+            <p class="text-sm md:text-xl mt-4 tracking-[0.2rem] md:tracking-[0.3rem] uppercase text-[#0ff]/70">
+                Frontend Developer | Pune
+            </p>
+        </div>
+    </section>
+
+    <section id="achievements" class="py-16 md:py-24 px-6 max-w-7xl mx-auto">
+        <h2 class="text-orbitron text-2xl md:text-4xl mb-12 border-b-2 border-[#0ff] inline-block uppercase">Milestones</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="glass p-6 md:p-8 rounded-2xl achievement-card">
+                <div class="text-[#0ff] text-xs mb-3 font-bold tracking-widest">2025 // HACKATHON</div>
+                <h3 class="text-xl md:text-2xl font-bold mb-4">Smart India Hackathon</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Top 50 Team nationally. Solving critical engineering challenges.</p>
+            </div>
+            <div class="glass p-6 md:p-8 rounded-2xl achievement-card border-[#0ff]/40 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
+                <div class="text-[#0ff] text-xs mb-3 font-bold tracking-widest">2025 // WINNER</div>
+                <h3 class="text-xl md:text-2xl font-bold mb-4">DIY Mega Fest</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">2nd Prize Winner for "NeoVerse" Cinematic Portfolio.</p>
+            </div>
+            <div class="glass p-6 md:p-8 rounded-2xl achievement-card">
+                <div class="text-[#0ff] text-xs mb-3 font-bold tracking-widest">FOUNDER</div>
+                <h3 class="text-xl md:text-2xl font-bold mb-4">S Care Project</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Tech platform for animal welfare and Indian cow breed revival.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="py-10 border-t border-[#0ff]/20 bg-black">
+        <div class="container mx-auto px-4 min-h-[80vh] flex flex-col">
+            <h2 class="text-orbitron text-2xl md:text-3xl mb-8 text-[#0ff] text-center md:text-left">FEATURED WORKS</h2>
+            
+            <div class="flex flex-col md:flex-row w-full h-full gap-4 md:gap-2">
+                
+                <div class="project-card bg-zinc-900 bg-[url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070')]">
+                    <div class="absolute inset-0 bg-black/60 md:bg-black/70 group-hover:bg-black/30 transition-all"></div>
+                    <h3 class="vertical-text text-2xl font-bold text-gray-500 font-orbitron">NEOVERSE</h3>
+                    
+                    <div class="card-content p-6 md:p-4 md:absolute md:bottom-10 md:left-8 md:max-w-md">
+                        <div class="text-[#0ff] text-xs mb-2 tracking-widest">CINEMATIC PORTFOLIO</div>
+                        <h3 class="text-3xl md:text-4xl font-bold text-white mb-2 font-orbitron">NeoVerse</h3>
+                        <p class="text-gray-200 mb-4 text-sm">Winner of DIY Mega Fest 2025. Immersive scroll-based experience.</p>
+                        <a href="https://mrss-designs.github.io/DIY/" target="_blank" class="inline-block px-6 py-2 border border-[#0ff] text-[#0ff] bg-black/50 hover:bg-[#0ff] hover:text-black transition uppercase text-xs tracking-widest font-bold rounded">Launch Demo</a>
+                    </div>
+                </div>
+
+                <div class="project-card bg-zinc-900 bg-[url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=2070')]">
+                    <div class="absolute inset-0 bg-black/60 md:bg-black/70 group-hover:bg-black/30 transition-all"></div>
+                    <h3 class="vertical-text text-2xl font-bold text-gray-500 font-orbitron">RESTAURANT</h3>
+                    
+                    <div class="card-content p-6 md:p-4 md:absolute md:bottom-10 md:left-8 md:max-w-md">
+                        <div class="text-[#0ff] text-xs mb-2 tracking-widest">UI/UX DESIGN</div>
+                        <h3 class="text-3xl md:text-4xl font-bold text-white mb-2 font-orbitron">Luxury Dining</h3>
+                        <p class="text-gray-200 mb-4 text-sm">Sleek, responsive website designed for modern businesses.</p>
+                        <a href="https://mrss-designs.github.io/Restaurant/" target="_blank" class="inline-block px-6 py-2 border border-[#0ff] text-[#0ff] bg-black/50 hover:bg-[#0ff] hover:text-black transition uppercase text-xs tracking-widest font-bold rounded">View Site</a>
+                    </div>
+                </div>
+
+                <div class="project-card bg-zinc-900 bg-[url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015')]">
+                    <div class="absolute inset-0 bg-black/60 md:bg-black/70 group-hover:bg-black/30 transition-all"></div>
+                    <h3 class="vertical-text text-2xl font-bold text-gray-500 font-orbitron">LIMITLESS</h3>
+                    
+                    <div class="card-content p-6 md:p-4 md:absolute md:bottom-10 md:left-8 md:max-w-md">
+                        <div class="text-[#0ff] text-xs mb-2 tracking-widest">WEB TEMPLATE</div>
+                        <h3 class="text-3xl md:text-4xl font-bold text-white mb-2 font-orbitron">Limitless</h3>
+                        <p class="text-gray-200 mb-4 text-sm">Modern landing page template with smooth scrolling.</p>
+                        <a href="https://mrss-designs.github.io/web-template-/" target="_blank" class="inline-block px-6 py-2 border border-[#0ff] text-[#0ff] bg-black/50 hover:bg-[#0ff] hover:text-black transition uppercase text-xs tracking-widest font-bold rounded">Preview</a>
+                    </div>
+                </div>
+
+                <div class="project-card bg-zinc-900 rounded-2xl relative" id="neural-card">
+                    <canvas id="neural-canvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+                    <div class="absolute inset-0 bg-black/60 z-0"></div>
+                    <h3 class="vertical-text text-2xl font-bold text-gray-500 font-orbitron">ARSENAL</h3>
+                    
+                    <div class="card-content p-6 md:p-4 md:absolute md:bottom-10 md:left-8 md:max-w-md">
+                        <div class="text-[#0ff] text-xs mb-2 tracking-widest">INTERACTIVE SKILLS</div>
+                        <h3 class="text-3xl md:text-4xl font-bold text-white mb-2 font-orbitron">Tech Stack</h3>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="border border-[#0ff] bg-black/50 px-2 py-1 text-xs text-[#0ff]">HTML5</span>
+                            <span class="border border-[#0ff] bg-black/50 px-2 py-1 text-xs text-[#0ff]">Tailwind</span>
+                            <span class="border border-[#0ff] bg-black/50 px-2 py-1 text-xs text-[#0ff]">JS</span>
+                            <span class="border border-[#0ff] bg-black/50 px-2 py-1 text-xs text-[#0ff]">PHP/MySQL</span>
+                        </div>
+                        <a href="#" class="inline-block px-6 py-2 border border-[#0ff] text-[#0ff] bg-black/50 hover:bg-[#0ff] hover:text-black transition uppercase text-xs tracking-widest font-bold rounded">Download Resume</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-16 md:py-20 bg-black relative border-t border-[#0ff]/20">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <h2 class="text-orbitron text-2xl md:text-5xl mb-12 text-center text-white">
+                START A <span class="text-[#0ff]">PROJECT</span>
+            </h2>
+            <form id="contactForm" class="space-y-6 glass p-6 md:p-12 rounded-3xl">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <input type="text" id="name" placeholder="Name" required class="w-full bg-transparent border-b border-gray-600 py-4 text-white focus:outline-none focus:border-[#0ff] placeholder-gray-500">
+                    <input type="email" id="email" placeholder="Email" required class="w-full bg-transparent border-b border-gray-600 py-4 text-white focus:outline-none focus:border-[#0ff] placeholder-gray-500">
+                </div>
+                <textarea id="message" rows="4" placeholder="Tell me about your idea..." required class="w-full bg-transparent border-b border-gray-600 py-4 text-white focus:outline-none focus:border-[#0ff] placeholder-gray-500"></textarea>
+                <button type="submit" class="w-full py-4 bg-[#0ff] text-black font-black text-xl tracking-widest hover:bg-white transition duration-300 rounded">SEND TRANSMISSION</button>
+                <div id="formMessage" class="form-message"></div>
+            </form>
+        </div>
+    </section>
+
+    <footer class="py-16 md:py-24 text-center border-t border-[#0ff]/10 relative">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0ff]/5 to-transparent pointer-events-none"></div>
+        <h2 class="text-orbitron text-2xl md:text-5xl mb-10 tracking-tight">READY TO <span class="text-[#0ff]">COLLABORATE?</span></h2>
+        <div class="flex flex-col md:flex-row justify-center items-center gap-6 md:gap-12 text-lg">
+            [cite_start]<a href="mailto:tausifss015@gmail.com" class="text-gray-300 hover:text-[#0ff] transition border-b border-transparent hover:border-[#0ff]">tausifss015@gmail.com [cite: 3]</a>
+            [cite_start]<a href="https://github.com/MrSS-DESIGNs" target="_blank" class="text-gray-300 hover:text-[#0ff] transition">GitHub [cite: 4]</a>
+            [cite_start]<a href="https://www.linkedin.com/in/tausiftss/" target="_blank" class="text-gray-300 hover:text-[#0ff] transition">LinkedIn [cite: 4]</a>
+        </div>
+        <p class="mt-16 text-[10px] text-gray-600 uppercase tracking-[0.5rem]">© 2025 Tausif Sadik Shaikh | Engineered for Excellence</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js';
+        import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDP01ThkfwHAnKt-bB7qV6aZrbbMSBcgHI",
+            authDomain: "portfolio-779a8.firebaseapp.com",
+            projectId: "portfolio-779a8",
+            storageBucket: "portfolio-779a8.firebasestorage.app",
+            messagingSenderId: "322041395539",
+            appId: "1:322041395539:web:38f1e8b95dcec205c309a6",
+            measurementId: "G-QKFSRDYQBR"
+        };
+        
+        let db;
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            console.log("✅ Firebase initialized successfully");
+        } catch (error) {
+            console.error("❌ Firebase Error:", error);
+            document.getElementById('formMessage').textContent = "Database Error.";
+            document.getElementById('formMessage').className = "form-message error";
+        }
+
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const message = document.getElementById('message').value.trim();
+            const formMessage = document.getElementById('formMessage');
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                formMessage.innerText = "Invalid Email!"; formMessage.className = "form-message error"; return;
+            }
+            if (name.length < 3) {
+                formMessage.innerText = "Name too short!"; formMessage.className = "form-message error"; return;
+            }
+
+            if (db) {
+                try {
+                    await addDoc(collection(db, 'contacts'), { name, email, message, timestamp: serverTimestamp() });
+                    formMessage.innerText = "Message Sent! 🚀"; formMessage.className = "form-message success";
+                    e.target.reset();
+                } catch (err) {
+                    console.error(err);
+                    formMessage.innerText = "Failed to send."; formMessage.className = "form-message error";
+                }
+            }
+        });
+    </script>
+
+    <script>
+        // --- 1. PRELOADER & TEXT DECODE ---
+        const heroFname = document.getElementById('hero-fname');
+        const heroLname = document.getElementById('hero-lname');
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+
+        function startHackerDecode(el) {
+            let iterations = 0;
+            const original = el.dataset.value;
+            const interval = setInterval(() => {
+                el.innerText = original.split("").map((l, i) => i < iterations ? original[i] : letters[Math.floor(Math.random()*letters.length)]).join("");
+                if (iterations >= original.length) clearInterval(interval);
+                iterations += 1/3;
+            }, 30);
+        }
+
+        let loadProg = 0;
+        const loadInt = setInterval(() => {
+            loadProg += Math.random() * 5;
+            if(loadProg > 100) loadProg = 100;
+            document.getElementById('loader-bar').style.width = `${loadProg}%`;
+            document.getElementById('loader-text').innerText = `${Math.floor(loadProg)}%`;
+            if (loadProg === 100) {
+                clearInterval(loadInt);
+                gsap.to("#preloader", { yPercent: -100, duration: 1.2, ease: "power4.inOut", delay: 0.2, onComplete: () => {
+                    startHackerDecode(heroFname);
+                    setTimeout(() => startHackerDecode(heroLname), 500);
+                }});
+            }
+        }, 50);
+
+        // --- 2. CURSOR & NEURAL NETWORK (Touch/Mouse) ---
+        const cursor = document.getElementById('cursor');
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        // Cursor Follow
+        document.addEventListener('mousemove', (e) => {
+            if(window.innerWidth > 768) gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+        
+        // Neural Network Logic
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if(this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if(this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = '#0ff'; ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        function initNetwork() {
+            resizeCanvas();
+            particles = [];
+            for(let i=0; i<40; i++) particles.push(new Particle());
+            animateNetwork();
+        }
+
+        function animateNetwork() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                for(let j=i; j<particles.length; j++) {
+                    const dx = p.x - particles[j].x;
+                    const dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if(dist < 100) {
+                        ctx.strokeStyle = `rgba(0, 255, 255, ${1 - dist/100})`;
+                        ctx.lineWidth = 0.5; ctx.beginPath();
+                        ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+            });
+            animationId = requestAnimationFrame(animateNetwork);
+        }
+
+        // Start animation on load for mobile, hover for desktop
+        if(window.innerWidth < 768) {
+            initNetwork();
+        } else {
+            const card = document.getElementById('neural-card');
+            card.addEventListener('mouseenter', initNetwork);
+            card.addEventListener('mouseleave', () => cancelAnimationFrame(animationId));
+        }
+
+        // --- 3. TERMINAL LOGIC ---
+        const termToggle = document.getElementById('terminal-toggle');
+        const termModal = document.getElementById('terminal-modal');
+        const termInput = document.getElementById('terminal-input');
+        
+        termToggle.addEventListener('click', () => {
+            termModal.classList.add('open');
+            // Slight delay to allow transition before focus (helps mobile keyboard)
+            setTimeout(() => termInput.focus(), 100); 
+        });
+        document.getElementById('close-terminal').addEventListener('click', () => termModal.classList.remove('open'));
+
+        termInput.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') {
+                const cmd = termInput.value.trim().toLowerCase();
+                const output = document.getElementById('terminal-output');
+                let res = `Command not found: ${cmd}`;
+                
+                if(cmd === 'help') res = "Commands: whois, projects, contact, clear, exit";
+                else if(cmd === 'whois') res = "Tausif Shaikh | Frontend Developer | Pune";
+                else if(cmd === 'projects') res = "1. NeoVerse\n2. Restaurant\n3. S Care";
+                else if(cmd === 'contact') res = "tausifss015@gmail.com";
+                else if(cmd === 'clear') { output.innerHTML = ''; termInput.value = ''; return; }
+                else if(cmd === 'exit') { termModal.classList.remove('open'); return; }
+
+                output.innerHTML += `<div class="mt-2"><span class="text-[#0ff]">$</span> ${cmd}</div><div class="text-white mb-2">${res}</div>`;
+                termInput.value = '';
+                output.scrollTop = output.scrollHeight;
+            }
+        });
+
+        // --- 4. GSAP SCROLL ---
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.from(".achievement-card", {
+            scrollTrigger: { trigger: "#achievements", start: "top 85%" },
+            y: 50, opacity: 0, duration: 1, stagger: 0.2
+        });
+    </script>
+</body>
+</html>
